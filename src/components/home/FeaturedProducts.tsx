@@ -1,33 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ShoppingCart, Loader2 } from "lucide-react";
-import { Product } from "@/lib/mockData";
-import { useCart } from "@/lib/CartContext";
+import { ArrowRight, MessageCircle } from "lucide-react";
+import { Product } from "@/data/products";
+import { MOCK_PRODUCTS } from "@/data/products";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/lib/supabaseClient";
 
 export function FeaturedProducts() {
-  const [featured, setFeatured] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchFeatured() {
-      const { data, error } = await supabase
-        .from('products')
-        .select('*')
-        .eq('featured', true)
-        .limit(4);
-      
-      if (!error && data) {
-        setFeatured(data as Product[]);
-      }
-      setLoading(false);
-    }
-    fetchFeatured();
-  }, []);
+  const featured = MOCK_PRODUCTS.filter(p => p.featured).slice(0, 4);
 
   return (
     <section className="py-20 md:py-32 bg-white relative overflow-hidden">
@@ -55,25 +37,18 @@ export function FeaturedProducts() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 min-h-[300px]">
-          {loading ? (
-            <div className="col-span-1 sm:col-span-2 lg:col-span-4 flex justify-center items-center h-full">
-               <Loader2 size={32} className="animate-spin text-accent-red" />
-            </div>
-          ) : (
-            featured.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} />
-            ))
-          )}
+          {featured.map((product, index) => (
+            <ProductCard key={product.id} product={product} index={index} />
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-// Inline ProductCard for now, though it can be moved to a shared component
 function ProductCard({ product, index }: { product: Product, index?: number }) {
-  const { addToCart } = useCart();
   const [isHovered, setIsHovered] = React.useState(false);
+  const whatsappLink = `https://wa.me/91XXXXXXXXXX?text=${encodeURIComponent(`Hi, I want to buy ${product.name}`)}`;
 
   return (
     <motion.div
@@ -108,13 +83,15 @@ function ProductCard({ product, index }: { product: Product, index?: number }) {
             isHovered ? "opacity-100" : "opacity-0"
           )}
         >
-          <button 
-            onClick={() => addToCart(product)}
-            className="w-12 h-12 bg-background text-foreground rounded-full flex items-center justify-center hover:bg-accent-red hover:text-white transition-colors transform translate-y-4 group-hover:translate-y-0 duration-300 shadow-md"
-            title="Add to Cart"
+          <a 
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-12 h-12 bg-background text-foreground rounded-full flex items-center justify-center hover:bg-[#25D366] hover:text-white transition-colors transform translate-y-4 group-hover:translate-y-0 duration-300 shadow-md"
+            title="Order on WhatsApp"
           >
-            <ShoppingCart size={18} />
-          </button>
+            <MessageCircle size={18} />
+          </a>
           <Link 
             href={`/catalog/${product.id}`}
             className="w-12 h-12 bg-charcoal text-foreground rounded-full flex items-center justify-center hover:bg-silver hover:text-background transition-colors transform translate-y-4 group-hover:translate-y-0 duration-300 delay-75 shadow-md"

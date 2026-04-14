@@ -1,44 +1,23 @@
 "use client";
 
-import React, { useState, useMemo, Suspense, useEffect } from "react";
+import React, { useState, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Search, SlidersHorizontal, ChevronDown, ShoppingCart, Loader2 } from "lucide-react";
+import { Search, SlidersHorizontal, ChevronDown, MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MOCK_CATEGORIES, Product } from "@/lib/mockData";
-import { useCart } from "@/lib/CartContext";
+import { MOCK_CATEGORIES, Product, MOCK_PRODUCTS } from "@/data/products";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/lib/supabaseClient";
 
 function CatalogContent() {
   const searchParams = useSearchParams();
   const defaultCategory = searchParams.get("category") || "All";
 
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(defaultCategory);
   const [sortBy, setSortBy] = useState("featured"); // featured, price-low, price-high
 
-  useEffect(() => {
-    async function fetchProducts() {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('products')
-        .select('*');
-      
-      if (error) {
-        console.error('Error fetching products:', error);
-      } else if (data) {
-        setProducts(data as Product[]);
-      }
-      setLoading(false);
-    }
-    fetchProducts();
-  }, []);
-
   const filteredProducts = useMemo(() => {
-    let result = [...products];
+    let result = [...MOCK_PRODUCTS];
 
     if (selectedCategory !== "All") {
       result = result.filter(p => p.category === selectedCategory);
@@ -59,7 +38,7 @@ function CatalogContent() {
     });
 
     return result;
-  }, [products, selectedCategory, search, sortBy]);
+  }, [selectedCategory, search, sortBy]);
 
   return (
     <div className="container mx-auto px-4 md:px-6 max-w-7xl py-16 md:py-24 min-h-screen">
@@ -146,11 +125,7 @@ function CatalogContent() {
             <span>Showing <strong className="text-foreground">{filteredProducts.length}</strong> results</span>
           </div>
 
-          {loading ? (
-             <div className="py-32 flex justify-center items-center">
-                <Loader2 size={32} className="animate-spin text-accent-red" />
-             </div>
-          ) : filteredProducts.length === 0 ? (
+          {filteredProducts.length === 0 ? (
             <div className="py-32 text-center border border-foreground/5 bg-charcoal-light rounded-sm">
               <h3 className="font-display text-2xl mb-3">No models found</h3>
               <p className="text-silver mb-6">Try adjusting your filters or search term.</p>
@@ -188,7 +163,7 @@ export default function CatalogPage() {
 }
 
 function CatalogProductCard({ product }: { product: Product }) {
-  const { addToCart } = useCart();
+  const whatsappLink = `https://wa.me/91XXXXXXXXXX?text=${encodeURIComponent(`Hi, I want to buy ${product.name}`)}`;
 
   return (
     <motion.div
@@ -215,14 +190,16 @@ function CatalogProductCard({ product }: { product: Product }) {
           )}
         </div>
         
-        {/* Quick Add Block */}
+        {/* Quick Add Block -> Order via WhatsApp */}
         <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out bg-gradient-to-t from-black/60 to-transparent">
-          <button 
-            onClick={() => addToCart(product)}
-            className="w-full bg-foreground text-background py-3 text-sm font-bold uppercase tracking-wider rounded-md hover:scale-[1.02] hover:shadow-lg transition-all duration-300 ease-out flex items-center justify-center gap-2 shadow-sm"
+          <a 
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full bg-[#25D366] text-white py-3 text-sm font-bold uppercase tracking-wider rounded-md hover:scale-[1.02] hover:shadow-lg transition-all duration-300 ease-out flex items-center justify-center gap-2 shadow-sm"
           >
-            <ShoppingCart size={16} /> Quick Add
-          </button>
+            <MessageCircle size={16} /> Order Now
+          </a>
         </div>
       </div>
 

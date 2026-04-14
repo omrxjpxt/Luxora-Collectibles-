@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { MessageCircle, Mail, Globe, Share2 } from "lucide-react";
@@ -18,16 +20,42 @@ export function Footer() {
               Curators of fine metal diecast models. We bring the luxury and heritage of automotive history to your collection with unparalleled detail and accuracy.
             </p>
             <div className="flex items-center gap-4">
-              <SocialLink href="#" icon={<Globe size={18} />} />
-              <SocialLink href="#" icon={<Share2 size={18} />} />
-              <SocialLink href="#" icon={<MessageCircle size={18} />} />
-              <SocialLink href="#" icon={<Mail size={18} />} />
+              <SocialLink 
+                onClick={async () => {
+                  if (navigator.share) {
+                    try {
+                      await navigator.share({
+                        title: 'Luxora Collectibles',
+                        text: 'Check out these premium diecast models!',
+                        url: window.location.href,
+                      });
+                    } catch (error) {
+                      if ((error as Error).name !== 'AbortError') {
+                        console.error('Error sharing:', error);
+                      }
+                    }
+                  } else {
+                    navigator.clipboard.writeText(window.location.href);
+                    alert('Link copied to clipboard!');
+                  }
+                }}
+                icon={<Share2 size={18} />} 
+              />
+              <SocialLink 
+                href="https://wa.me/91XXXXXXXXXX?text=Hi, I want to inquire about Luxora Collectibles" 
+                target="_blank"
+                icon={<MessageCircle size={18} />} 
+              />
+              <SocialLink 
+                href="mailto:contact@luxora.com" 
+                icon={<Mail size={18} />} 
+              />
             </div>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-display text-lg font-semibold mb-6 tracking-wide">Explore</h4>
+            <h4 className="font-display text-lg font-semibold mb-6 tracking-wide text-foreground/90">Explore</h4>
             <ul className="flex flex-col gap-3">
               <FooterLink href="/catalog">All Models</FooterLink>
               <FooterLink href="/catalog?category=Hypercars">Hypercars</FooterLink>
@@ -36,36 +64,50 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Support */}
+          {/* Contact */}
           <div>
-            <h4 className="font-display text-lg font-semibold mb-6 tracking-wide">Support</h4>
+            <h4 className="font-display text-lg font-semibold mb-6 tracking-wide text-foreground/90">Contact</h4>
             <ul className="flex flex-col gap-3">
-              <FooterLink href="/track-order">Track Order</FooterLink>
-              <FooterLink href="#">Shipping & Returns</FooterLink>
-              <FooterLink href="#">Care Guide</FooterLink>
-              <FooterLink href="#">FAQ</FooterLink>
+              <li>
+                <a 
+                  href="https://wa.me/91XXXXXXXXXX?text=Hi, I’m interested in your products"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-silver hover:text-foreground text-sm transition-colors relative group"
+                >
+                  <span>WhatsApp</span>
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent-red transition-all group-hover:w-full"></span>
+                </a>
+              </li>
+              <FooterLink href="mailto:contact@luxora.com">Email Us</FooterLink>
+              <FooterLink href="#">Instagram</FooterLink>
             </ul>
           </div>
 
-          {/* Newsletter */}
+          {/* Why Choose Us & Newsletter */}
           <div>
-            <h4 className="font-display text-lg font-semibold mb-6 tracking-wide">Stay Updated</h4>
-            <p className="text-silver text-sm mb-4">
-              Subscribe to receive updates on limited edition releases and exclusive collections.
-            </p>
-            <form className="flex">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="bg-background border border-foreground/10 rounded-l-sm px-4 py-3 w-full focus:outline-none focus:border-accent-red transition-colors text-sm shadow-sm"
-              />
-              <button
-                type="button"
-                className="bg-foreground text-background px-4 py-3 rounded-r-sm font-semibold uppercase text-xs tracking-wider hover:bg-silver transition-colors"
-              >
-                Join
-              </button>
-            </form>
+            <h4 className="font-display text-lg font-semibold mb-6 tracking-wide text-foreground/90">Why Choose Us</h4>
+            <ul className="flex flex-col gap-3 mb-8">
+              <li className="text-silver text-sm flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent-red"></span>
+                Premium Quality Models
+              </li>
+              <li className="text-silver text-sm flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent-red"></span>
+                Authentic Collectibles
+              </li>
+              <li className="text-silver text-sm flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent-red"></span>
+                Trusted Seller
+              </li>
+            </ul>
+            
+            <div className="pt-6 border-t border-foreground/5">
+              <h4 className="font-display text-sm font-semibold mb-3 tracking-wide text-foreground/80 uppercase">Newsletter</h4>
+              <p className="text-silver text-xs italic">
+                Newsletter coming soon
+              </p>
+            </div>
           </div>
         </div>
 
@@ -82,11 +124,23 @@ export function Footer() {
   );
 }
 
-function SocialLink({ href, icon }: { href: string; icon: React.ReactNode }) {
+function SocialLink({ href, icon, onClick, target }: { href?: string; icon: React.ReactNode; onClick?: () => void; target?: string }) {
+  const className = "w-10 h-10 border border-foreground/10 rounded-full flex items-center justify-center text-silver hover:bg-foreground/5 hover:text-foreground hover:border-foreground/20 transition-all shadow-sm hover:shadow";
+  
+  if (onClick) {
+    return (
+      <button onClick={onClick} className={className}>
+        {icon}
+      </button>
+    );
+  }
+
   return (
     <a
       href={href}
-      className="w-10 h-10 border border-foreground/10 rounded-full flex items-center justify-center text-silver hover:bg-foreground/5 hover:text-foreground hover:border-foreground/20 transition-all shadow-sm hover:shadow"
+      target={target}
+      rel={target === "_blank" ? "noopener noreferrer" : undefined}
+      className={className}
     >
       {icon}
     </a>

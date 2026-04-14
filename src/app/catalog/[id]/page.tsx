@@ -4,10 +4,8 @@ import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, Check, Minus, Plus, ShoppingCart, Truck, ShieldQuestion, Loader2 } from "lucide-react";
-import { Product } from "@/lib/mockData";
-import { useCart } from "@/lib/CartContext";
-import { supabase } from "@/lib/supabaseClient";
+import { ArrowLeft, MessageCircle, Truck, ShieldQuestion, Loader2 } from "lucide-react";
+import { Product, MOCK_PRODUCTS } from "@/data/products";
 
 export default function ProductDetailPage() {
   const { id } = useParams() as { id: string };
@@ -15,25 +13,16 @@ export default function ProductDetailPage() {
   
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
-  const { addToCart } = useCart();
-  
-  const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
 
   useEffect(() => {
-    async function fetchProduct() {
-      const { data, error } = await supabase
-        .from('products')
-        .select('*')
-        .eq('id', id)
-        .single();
-      
-      if (!error && data) {
-        setProduct(data as Product);
-      }
+    // Simulate slight delay for aesthetic transition
+    const timer = setTimeout(() => {
+      const foundProduct = MOCK_PRODUCTS.find((p) => p.id === id);
+      setProduct(foundProduct || null);
       setLoading(false);
-    }
-    fetchProduct();
+    }, 400);
+
+    return () => clearTimeout(timer);
   }, [id]);
 
   if (loading) {
@@ -56,14 +45,7 @@ export default function ProductDetailPage() {
     );
   }
 
-  const handleAddToCart = () => {
-    addToCart(product, quantity);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
-  };
-
-  const increment = () => setQuantity(q => q + 1);
-  const decrement = () => setQuantity(q => (q > 1 ? q - 1 : 1));
+  const whatsappLink = `https://wa.me/91XXXXXXXXXX?text=${encodeURIComponent(`Hi, I want to buy ${product!.name}`)}`;
 
   return (
     <div className="container mx-auto px-6 max-w-7xl py-12">
@@ -84,8 +66,8 @@ export default function ProductDetailPage() {
           className="relative aspect-square md:aspect-[4/3] lg:aspect-square bg-charcoal rounded-sm overflow-hidden shadow-md border border-foreground/5"
         >
           <img 
-            src={product.image} 
-            alt={product.name}
+            src={product!.image} 
+            alt={product!.name}
             className="w-full h-full object-cover"
           />
         </motion.div>
@@ -99,76 +81,52 @@ export default function ProductDetailPage() {
         >
           <div className="flex items-center gap-3 mb-4">
             <span className="text-accent-red border border-accent-red/30 bg-accent-red/10 px-2 py-1 text-[10px] uppercase tracking-widest font-bold rounded-sm">
-              {product.category}
+              {product!.category}
             </span>
             <span className="text-silver text-xs uppercase tracking-widest">
-              Scale {product.scale}
+              Scale {product!.scale}
             </span>
           </div>
 
           <h1 className="text-4xl md:text-5xl font-display font-bold mb-4 leading-tight tracking-tight text-foreground">
-            {product.name}
+            {product!.name}
           </h1>
           
           <div className="text-2xl tracking-wide font-medium text-foreground mb-6">
-            ${product.price.toFixed(2)}
+            ${product!.price.toFixed(2)}
           </div>
 
           <p className="text-silver text-lg leading-relaxed mb-8">
-            {product.description}
+            {product!.description}
           </p>
 
           <div className="grid grid-cols-2 gap-6 mb-10 pb-8 border-b border-[#e5e7eb]">
             <div>
               <span className="block text-xs uppercase tracking-widest text-silver font-semibold mb-1">Material</span>
-              <span className="text-sm">{product.material}</span>
+              <span className="text-sm">{product!.material}</span>
             </div>
             <div>
               <span className="block text-xs uppercase tracking-widest text-silver font-semibold mb-1">Availability</span>
               <span className="text-sm flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                In Stock ({product.stock} left)
+                In Stock ({product!.stock} left)
               </span>
             </div>
           </div>
 
-          {/* Add to cart block */}
-          <div className="flex items-center gap-4 mb-8">
-            <div className="flex items-center border border-[#e5e7eb] rounded-md shadow-sm">
-              <button 
-                onClick={decrement}
-                className="w-12 h-12 flex items-center justify-center text-silver hover:text-foreground transition-colors"
-              >
-                <Minus size={16} />
-              </button>
-              <span className="w-12 text-center font-medium">{quantity}</span>
-              <button 
-                onClick={increment}
-                className="w-12 h-12 flex items-center justify-center text-silver hover:text-foreground transition-colors"
-              >
-                <Plus size={16} />
-              </button>
-            </div>
-
-            <button
-              onClick={handleAddToCart}
-              disabled={added}
-              className={`flex-1 h-12 rounded-md font-semibold uppercase tracking-wider text-sm transition-all duration-300 ease-out flex items-center justify-center gap-2 shadow-sm ${
-                added 
-                  ? "bg-green-600 text-white border-green-600 shadow-md transform -translate-y-0.5" 
-                  : "bg-foreground text-background hover:scale-[1.02] hover:shadow-lg"
-              }`}
+          {/* Order Block -> WhatsApp */}
+          <div className="flex flex-col gap-3 mb-8">
+            <a
+              href={whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 h-16 rounded-md font-bold uppercase tracking-[0.1em] text-sm transition-all duration-300 ease-out flex items-center justify-center gap-3 shadow-md bg-[#25D366] text-white hover:bg-[#20bd5a] hover:shadow-xl transform hover:-translate-y-1"
             >
-              {added ? (
-                <>
-                  <Check size={18} /> Added
-                </>
-              ) : (
-                <>
-                  <ShoppingCart size={18} /> Add to Cart
-                </>
-              )}
-            </button>
+              <MessageCircle size={24} /> Order on WhatsApp
+            </a>
+            <p className="text-center text-[10px] uppercase tracking-widest text-silver font-medium">
+              Directly chat with seller on WhatsApp
+            </p>
           </div>
 
           {/* Guarantees */}
